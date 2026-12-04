@@ -202,17 +202,22 @@ function bboxOf(list){
 
 var LMS = [{x:LMX0,y:LMY0,dx:0,dy:-20},{x:LMX1,y:LMY1,dx:0,dy:22},{x:LMX2,y:LMY2,dx:56,dy:-8}];
 function placeLMs(){
-  var m = svg.getScreenCTM(); if (!m) return;
-  var r = wrap.getBoundingClientRect();
+  var vb = cur, rect = svg.getBoundingClientRect();
+  if (!rect.width || !vb[2]) return;
   var els = document.querySelectorAll('.lmchip');
   for (var k = 0; k < els.length && k < LMS.length; k++) {
-    var p = svg.createSVGPoint(); p.x = LMS[k].x; p.y = LMS[k].y;
-    var s2 = p.matrixTransform(m);
-    els[k].style.left = (s2.x - r.left + LMS[k].dx) + 'px';
-    els[k].style.top = (s2.y - r.top + LMS[k].dy) + 'px';
+    var px = (LMS[k].x - vb[0]) / vb[2] * rect.width;
+    var py = (LMS[k].y - vb[1]) / vb[3] * rect.height;
+    var out = px < -10 || px > rect.width + 10 || py < -10 || py > rect.height + 10;
+    els[k].style.display = out ? 'none' : '';
+    if (out) continue;
+    var left = Math.min(Math.max(px + LMS[k].dx, 46), rect.width - 46);
+    var top = Math.min(Math.max(py + LMS[k].dy, 16), rect.height - 14);
+    els[k].style.left = left + 'px';
+    els[k].style.top = top + 'px';
   }
 }
-setTimeout(placeLMs, 30);
+setTimeout(placeLMs, 60); window.addEventListener('load', placeLMs);
 function tipPos(i){
   var d = DATA[i], p = svg.createSVGPoint(); p.x = d.x; p.y = d.y;
   var m = svg.getScreenCTM(); if (!m) return null;
